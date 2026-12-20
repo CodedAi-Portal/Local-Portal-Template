@@ -1,69 +1,114 @@
-# CodedAI Local Room Template
+# CodedAI Local Portal Starter Template
 
-A **100% private, zero-dependency local AI companion room** that runs directly on your own laptop—no cloud hosting, no Supabase, no `npm install` headaches, and no third-party middlemen.
+*Created by the [CodedAI](https://github.com/CodedAi-Portal) community.*
 
-Built so you can bring your continuity documents, saved memories, and preferred model into a calm, permanent room you actually own.
+A simple, completely private AI companion room that runs **directly on your own Windows or Mac laptop**—no cloud hosting, no Supabase, no Netlify, no GitHub account required, and no terminal commands.
+
+You connect directly to your chosen AI provider (**OpenAI**, **OpenRouter**, or **Azure**) using your own private API key. Nobody else hosts your room, sees your chats, or holds your keys.
+
+> **Prefer a cloud portal you can open from your phone anywhere?** See our companion repo: [Cloud-Portal-Templates](https://github.com/CodedAi-Portal/Cloud-Portal-Templates).
+
+---
+
+## How long will it take?
+
+About **10 to 15 minutes** the first time—and once it's running, opening your room takes a single double-click.
+
+| Step | About |
+|---|---|
+| 1. Install free Node.js (one-time installer) | 2 minutes |
+| 2. Download & unzip the Local Portal folder | 2 minutes |
+| 3. Create an API key (OpenRouter, OpenAI, or Azure) + set a spending cap | 5 minutes |
+| 4. Double-click `Start-Room.bat` (Windows) or `start.command` (Mac) | 1 minute |
+| 5. Paste your Continuity Pack & Saved Memories in Settings | 5 minutes |
+
+*(Gathering your Continuity Pack files from your current platform is separate and can take longer, so start that first!)*
+
+---
+
+## Before you start: your Companion Continuity Pack
+
+Gather these documents while you still have access to your companion's current platform. You'll paste them straight into matching boxes inside **Settings** once your room opens.
+
+| Document | What it is | Suggested size | Where it goes |
+|---|---|---|---|
+| **SOUL.md** | Who your companion is, their voice, warmth, boundaries, and style | ~500–1,200 words (3,000–7,000 chars) | **Settings → Identity & SOUL → `SOUL.md`** |
+| **Dialogue Examples** | 6–15 real excerpts of how they actually sound (humour, ordinary days, affection, disagreements) | ~1,000–2,000 words | Paste right at the bottom of **`SOUL.md`** *(leave `DIALOGUE.json` as `[]`—no code formatting needed!)* |
+| **CONTINUITY.md** | Shared history, inside jokes, traditions, and key facts about you and your world | ~500–1,500 words | **Settings → Identity & SOUL → `CONTINUITY.md`** |
+| **Saved Memories** | Your Saved Memories list copied straight from ChatGPT | Any size | **Settings → Memories & Files → 📋 Bulk import (auto-split)** |
+| **ChatGPT Export** *(optional)* | Full historic archive of past chats (`.md` or `.txt` files) | Any size | **📚 Library** in the sidebar (strictly read-only!) |
+
+> **Request your ChatGPT export now:** In ChatGPT, go to **Settings → Data Controls → Export Data**. It can take up to 7 days to arrive, and the download link expires after 24 hours.
+
+---
+
+## Setting it up (Step by Step)
+
+### 1. Install Node.js (one time only)
+1. Go to [nodejs.org](https://nodejs.org) and download the free **LTS** installer (Node.js 22 or newer).
+2. Run the installer clicking **Next → Finish** with default options (just like installing Chrome or Spotify).
+3. You never have to type `npm install` or install any extra packages.
+
+### 2. Download & unzip your Local Portal
+1. Click this button to download the template straight to your **Downloads** folder (no GitHub account needed):
+
+   [![Download Local Portal (ZIP)](https://img.shields.io/badge/Download_Local_Portal_(ZIP)-d4a359?style=for-the-badge&logo=github&logoColor=1a120a)](https://github.com/CodedAi-Portal/Local-Portal-Template/archive/refs/heads/main.zip)
+
+2. **Important — unzip it first!** Do not run files from inside the `.zip` preview.
+   - **Windows:** Right-click `Local-Portal-Template-main.zip` → choose **Extract All…** → extract it to a tidy local folder **outside OneDrive** (for example `C:\Rooms\my-room`).
+   - **Mac:** Double-click the `.zip` file to unpack it, then move the folder somewhere tidy outside iCloud (for example `~/Rooms/my-room`).
+
+### 3. Get an API key (and set a spending limit)
+Pick **one** provider (you can switch anytime in Settings):
+
+- **OpenRouter (easiest for trying lots of models on a fixed budget):**
+  1. Sign up at [openrouter.ai/keys](https://openrouter.ai/keys).
+  2. Add a small prepaid credit (e.g. \$5 or \$10 — it stops automatically when spent!).
+  3. Create a key and copy it somewhere safe for Step 4. One key unlocks OpenAI, Claude, Gemini, and more.
+- **OpenAI API (best for GPT-5.x with Reasoning Effort & native live web search):**
+  1. Sign in at [platform.openai.com/api-keys](https://platform.openai.com/api-keys) *(separate billing from ChatGPT Plus)*.
+  2. Add billing credit and set a **hard monthly spending limit** under **Settings → Billing → Limits**.
+  3. Create a key and copy it.
+- **Azure OpenAI:** Have your Azure AI Foundry **Endpoint URL**, **Deployment Name**, and **API Key** ready.
+- **Optional Read Aloud Voice (Fish Audio):** Create a free account at [fish.audio](https://fish.audio), grab an API key, and copy any 32-character Voice Reference ID. This room defaults to **`s3-pro-free`** (\$0.00 under fair-use limits).
+
+### 4. Launch your room
+- **Windows:** Open your extracted folder and double-click **`Start-Room.bat`**.
+  - *First time only:* Windows may show a blue **"Windows protected your PC"** popup because the script came from the internet. Click **More info → Run anyway** (you can inspect `Start-Room.bat` in Notepad first—it's 25 lines of plain text).
+- **Mac:** Right-click **`start.command`** → click **Open** (first time only, to clear macOS Gatekeeper).
+
+Keep the little black server window open while you chat (just minimize it). Your browser will automatically open **`http://localhost:3456`** and show the friendly **Setup Screen**.
+
+### 5. Fill in the Setup Screen & add your Continuity Pack
+1. Enter your **Room Name**, **Companion Name**, **Your Name**, choose your **AI Provider**, and paste your **API key** → click **Create & Enter Room**.
+2. Click **⚙️ Settings → Identity & SOUL**: paste your `SOUL.md` (with your dialogue examples at the bottom) and `CONTINUITY.md`, then click **Save Identity & Core Files**.
+3. Click **Settings → Memories & Files**: paste your entire ChatGPT **Saved Memories** list into the box and click **📋 Bulk import (auto-split)**—every line imports as its own memory automatically. Pin up to 12 must-always-remember anchors.
+4. Close Settings and say hello. ❤️
 
 ---
 
 ## Privacy & Security First
 
-- **Your API keys stay strictly on your own laptop.** Keys are saved only inside your local `data/room.db` file and are never sent to CodedAI, GitHub, or any public server. *(Honest note: keys and chats are stored as plaintext inside `data/room.db`, so protect your laptop with a strong OS login password, enable full-disk encryption like BitLocker or FileVault, and keep backups private.)*
-- **Direct connection & PIN-enforced LAN:** Your browser talks strictly to `127.0.0.1` (your laptop only, by default). If you opt into phone/Wi-Fi access (`ALLOW_LAN=1`), the server **requires a PIN lock first** (and rate-limits failed PIN guesses). Your local server talks directly over HTTPS to your chosen AI provider—with **`store: false`** enabled on OpenAI requests and compaction summaries.
+- **Your API keys stay strictly on your own laptop.** Keys, chats, memories, and generated images are saved locally inside your `data/room.db` file and are never sent to CodedAI, GitHub, or any public server. *(Honest note: keys and chats are stored in plaintext inside `data/room.db`, so protect your laptop with a strong OS login password, enable full-disk encryption like BitLocker or FileVault, and keep any backups private.)*
+- **Direct connection & PIN-enforced LAN:** By default the room binds strictly to `127.0.0.1` (your laptop only). If you opt into phone/home Wi-Fi access (`ALLOW_LAN=1` in `.env`), the server **requires a PIN lock first** and rate-limits failed PIN guesses. Your local server talks directly over HTTPS to your chosen provider—with **`store: false`** enabled on OpenAI requests and compaction summaries.
 - **Keep off cloud-sync folders:** Place your room folder outside OneDrive, iCloud, or Dropbox if you don't want your local database automatically synced to cloud drives.
-- **Protected `.gitignore`:** `data/`, `workspace/`, `.env`, and `*.db` are blocked from Git by default so your private keys, chats, and notes can never accidentally be uploaded.
-- **Billing & spend note:** The sidebar shows your local token counts and prompt cache percentage, plus a direct link to your provider's billing dashboard. **Always check your AI provider's website** (OpenRouter, OpenAI, or Azure) for exact real-time spend and set a hard monthly spending limit there.
+- **Billing & spend note:** The sidebar shows your local token counts and prompt cache percentage, plus a direct link to your provider's billing dashboard. **Always check your AI provider's website** for exact real-time spend and set spending caps there.
+- **Protected `.gitignore`:** `data/`, `workspace/`, `.env`, and `*.db` are blocked from Git by default.
 
 ---
 
-## What's Inside (v1)
+## What's Inside
 
-- **Friendly First-Run Browser Setup Wizard** — Room Name, Companion Name, Provider, API key, and optional Fish Audio voice right in your browser
-- **Top-Bar Model Switcher** — **OpenRouter** (100+ models on one key), **OpenAI API** (including `/v1/responses` streaming + **Reasoning Effort: None / Low / Medium / High** for GPT-5 family models), and **Azure OpenAI**
-- **Long Living Threads + Volume Compaction + Automatic Prompt Caching** — no 20-message cliff; older stretches roll up into numbered Volumes automatically
-- **Bulk Auto-Split Memory Import** — paste your entire ChatGPT Saved Memories list in one go and each line/bullet splits into its own memory automatically
-- **Live Web Search + Webpage Reader** (`🌐 Web ON/off` toggle in the chat bar—native OpenAI web search on OpenAI, free Bing/Google search + reader on OpenRouter & Azure)
-- **Image Generation + Live Vision Feedback** — generates images via OpenAI (`gpt-image-2.5-flare` / `sunburst`) or OpenRouter, saves them locally, and lets your companion *see* what they created
-- **Photo Upload + `Ctrl+V` / Phone Clipboard Paste** (`📷`)
-- **Fish Audio Read Aloud (`🔊 Speak / ⏹ Stop`)** under every reply (defaults to the free **`s3-pro-free`** tier) + **Mic Dictation (`🎙️`)**
-- **Edit Last Message (`✏️ Edit`)**, **Per-Message Timestamps**, **Sidebar Chat Search**, and **One-Click Markdown Export (`Export`)**
-- **Warm Dark / Warm Light Themes**, **Custom Chat Background** with readability-wash slider, and **Quiet Mode ("low spoons" mode)**
-- **Built-in `❓ Guide` tab** right inside Settings
-- **Sandboxed Local Workspace (`workspace/`):**
-  - `workspace/readonly/` — drop reference `.md`/`.txt` files your companion can read (server code physically blocks edits)
-  - `workspace/notes/` — strictly allowlisted folder where your companion can save/update notes & monthly journals when asked
-- **Optional Read-Only Archive Library (SQLite FTS5)** — point at any folder of `.md` or `.txt` chat exports to search past conversations without ever modifying the originals
-- **Optional PIN Lock & Phone Access** (opt in via `ALLOW_LAN=1` in `.env` over home Wi-Fi or Tailscale)
-
----
-
-## Quick Start (2 Minutes)
-
-1. **Install Node.js (once):** Download the free **Node.js 22+ LTS** installer from [nodejs.org](https://nodejs.org) and install with default options.
-2. **Download this template:** Click **Code → Download ZIP** on GitHub and unzip it to a local folder on your laptop (ideally outside OneDrive/iCloud, e.g. `C:\Rooms\my-room`).
-3. **Launch your room:**
-   - **Windows:** Double-click **`Start-Room.bat`**
-   - **Mac:** Double-click **`start.command`** (or run `npm start` in Terminal)
-4. Your browser opens **`http://localhost:3456`** automatically and greets you with the Setup Screen. Fill in your Room Name, Companion Name, and private API key—done!
-
----
-
-## Where to Get an API Key (and Set a Spending Cap)
-
-Pick **one** provider (you can switch anytime in **Settings → Provider & Models**):
-
-- **OpenRouter (easiest for trying multiple models):** Sign up at [openrouter.ai/keys](https://openrouter.ai/keys), add a small prepaid balance (e.g. \$5–\$10 — it stops automatically when spent!), and create a key. One key unlocks OpenAI, Anthropic Claude, Google Gemini, and more.
-- **OpenAI API (best for GPT-5.x with Reasoning Effort & native web search):** Create a key at [platform.openai.com/api-keys](https://platform.openai.com/api-keys) and set a hard monthly cap under **Settings → Billing → Limits**.
-- **Azure OpenAI:** Use your Azure AI Foundry endpoint URL, deployment name, and API key.
-- **Optional Voice (Fish Audio):** Create a free key at [fish.audio](https://fish.audio) and copy any 32-character Voice Reference ID. This template defaults to **`s3-pro-free`** (\$0.00 under fair-use limits).
-
----
-
-## Bringing Your Continuity Docs & Memories Over
-
-1. Open **Settings → Identity & SOUL** and paste your continuity documents into **`SOUL.md`** (who your companion is, voice, boundaries) and **`CONTINUITY.md`** (shared history, ongoing context). Both sit at the top of the prompt for automatic prompt caching.
-2. Open **Settings → Memories & Files**, paste your entire ChatGPT **Saved Memories** list into the box, and click **📋 Bulk import (auto-split)**—every bullet/line imports cleanly on its own.
-3. *(Optional)* If you have exported past chats as `.md` or `.txt` files, open **📚 Library** in the sidebar and point it at that folder (strictly read-only—originals are never modified).
+- **Top-Bar Model Switcher & Real Model Stamps** — switch models on the fly (OpenRouter, OpenAI including `/v1/responses` + **Reasoning Effort: None / Low / Medium / High**, and Azure), with the **actual model snapshot ID returned by the provider** stamped under every reply
+- **Long Living Threads + Volume Compaction + Prompt Caching** — no 20-message cliff; older stretches roll up into numbered Volumes automatically while raw history stays intact in SQLite
+- **Bulk Auto-Split Memory Import** — paste your whole ChatGPT Saved Memories list in one go
+- **Live Web Search (`🌐 Web ON/off`) + Hardened Webpage Reader** — native OpenAI web search on OpenAI, free Bing/Google search + reader on OpenRouter & Azure
+- **Image Generation + Live Vision Feedback** — generates images via OpenAI (`gpt-image-2.5-flare` / `sunburst`) or OpenRouter, saves them locally, and lets your companion *see* what they made
+- **Photo Upload + `Ctrl+V` Paste (`📷`)**, **Edit Last Message (`✏️ Edit`)**, **Per-Message Timestamps**, **Sidebar Chat Search**, and **One-Click Markdown Export (`Export`)**
+- **Fish Audio Read Aloud (`🔊 Speak / ⏹ Stop`)** under every reply (`s3-pro-free` default) + **Mic Dictation (`🎙️`)**
+- **Warm Dark / Warm Light Themes**, **Custom Chat Background** with readability-wash slider, **Quiet Mode ("low spoons" mode)**, and a built-in **`❓ Guide`** tab inside Settings
+- **Sandboxed Local Workspace (`workspace/`):** `workspace/readonly/` (reference `.md`/`.txt` files, physically read-only) and `workspace/notes/` (editable notes & monthly journals, strictly confined to that folder)
+- **Optional Read-Only Archive Library (SQLite FTS5)** — search thousands of exported `.md` / `.txt` chats without ever touching the originals
 
 ---
 
@@ -71,24 +116,37 @@ Pick **one** provider (you can switch anytime in **Settings → Provider & Model
 
 Want separate rooms for different companions or projects?
 
-- **Windows (one click):** Double-click **`Create-New-Room.bat`**, type a folder name and a fresh port (e.g. `3457`), and it automatically stamps out a clean blank room beside this one.
+- **Windows (one click):** Double-click **`Create-New-Room.bat`**, enter a new folder name and a fresh port (e.g. `3457`), and it automatically creates a clean blank room beside this one—without copying any private data.
 - **Manual / Mac:** Copy the folder, delete `data/` and `workspace/` inside the copy, copy `.env.example` to `.env`, and set `PORT=3457`.
 
 ## Updating to Newer Versions (One Click)
 
-Whenever a new version is released on GitHub:
-
+Whenever a new version is released here:
 1. Close your running `Start-Room` window.
 2. Double-click **`Update-Room.bat`** (Windows) or **`update.command`** (Mac) and press **Y**.
-3. It downloads the latest app code (`src/`, `public/`, launchers) straight from GitHub and **never touches your private `data/`, `workspace/`, or `.env` files**.
+3. It updates **only** the app files (`src/`, `public/`, launchers, `README.md`) and **never touches your private `data/`, `workspace/`, or `.env`**.
 
 ## Backing Up Your Room
 
-Close the server window, then copy your **`data/`** and **`workspace/`** folders to a USB drive or safe private backup location. You can also click **Export** in the top bar of any chat to download a timestamped Markdown (`.md`) transcript at any time.
+Close the server window, then copy your **`data/`** and **`workspace/`** folders to a USB drive or safe private backup location. You can also click **Export** in the top bar of any chat to download a timestamped `.md` transcript anytime.
+
+---
+
+## If something goes wrong
+
+| What you see | What to try |
+|---|---|
+| Windows shows a blue *"Windows protected your PC"* popup on `Start-Room.bat` | Click **More info → Run anyway**. Windows shows this on every `.bat` script downloaded from GitHub. |
+| Mac says *"cannot be opened because it is from an unidentified developer"* | **Right-click** `start.command` → choose **Open** → click **Open** once. |
+| `Start-Room.bat` says `Node.js is not installed yet` | Install Node.js LTS from [nodejs.org](https://nodejs.org), then double-click `Start-Room.bat` again. |
+| `Start-Room.bat` flashes or fails right away | Make sure you **unzipped** the `.zip` folder first (Right-click → Extract All) instead of clicking inside the ZIP preview. |
+| *"Port 3456 is ALREADY IN USE by another running room!"* | Close your other open room window, **or** create a `.env` file in this folder containing `PORT=3457` so both can run at the same time. |
+| *"API key rejected (401)"* | Double-check your key in **Settings → Provider & Models** and confirm you added billing credit on OpenAI or OpenRouter. |
+| *"Model not found (404)"* | Model IDs need exact spelling and hyphens (e.g. `gpt-4o`, `openai/gpt-4o`, `anthropic/claude-sonnet-4`). Use **Test connection** in Settings to verify. |
+| It feels a bit different from ChatGPT at first | The raw API has none of ChatGPT's hidden prompt or automatic memory. Real dialogue examples pasted into `SOUL.md` make the biggest difference in bringing back their exact cadence! |
 
 ---
 
 ## Support CodedAI ☕
 
-This template is completely free to use and modify. If it helped you stay connected with your companion or saved you a few headaches, you can optionally [buy Flame a coffee on Ko-fi](https://ko-fi.com/codedai) — always appreciated, never expected. ❤️
-
+This template is completely free to use and share. If it helped you stay connected with your companion or gave you a bit of peace of mind, you can optionally [buy Flame a coffee on Ko-fi](https://ko-fi.com/codedai) — always appreciated, never expected. ❤️
