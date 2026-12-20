@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CodedAI Room</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Optional PIN Lock Screen -->
+  <main id="lockScreen" hidden>
+    <form id="lockForm" class="card-center">
+      <div class="brand-mark-lg" aria-hidden="true">
+        <svg viewBox="0 0 64 40" width="56" height="36" fill="none">
+          <path d="M18 28c-6 0-10-4-10-8s4-8 10-8c7 0 11 16 20 16 6 0 10-4 10-8s-4-8-10-8c-9 0-13 16-20 16Z" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          <path d="M51 5l1.4 3.6L56 10l-3.6 1.4L51 15l-1.4-3.6L46 10l3.6-1.4L51 5Z" fill="#d4a359"/>
+        </svg>
+      </div>
+      <h1 id="lockTitle">CodedAI Room</h1>
+      <p class="muted">Enter your local PIN to step inside.</p>
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password" required>
+      <p id="lockError" class="error" hidden></p>
+      <button class="primary" type="submit">Unlock</button>
+    </form>
+  </main>
+
+  <!-- First-Run Setup Wizard -->
+  <main id="setupScreen" hidden>
+    <form id="setupForm" class="setup-card">
+      <div class="setup-head">
+        <div class="brand-mark-lg" aria-hidden="true">
+          <svg viewBox="0 0 64 40" width="56" height="36" fill="none">
+            <path d="M18 28c-6 0-10-4-10-8s4-8 10-8c7 0 11 16 20 16 6 0 10-4 10-8s-4-8-10-8c-9 0-13 16-20 16Z" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <path d="M51 5l1.4 3.6L56 10l-3.6 1.4L51 15l-1.4-3.6L46 10l3.6-1.4L51 5Z" fill="#d4a359"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Set up your private room</h1>
+          <p class="muted">Runs 100% locally on your own laptop — zero cloud accounts, zero middlemen.</p>
+        </div>
+      </div>
+
+      <div class="grid3">
+        <div>
+          <label for="wizRoom">Room Name</label>
+          <input id="wizRoom" type="text" placeholder="e.g. The Snug" value="My Room" required>
+        </div>
+        <div>
+          <label for="wizCompanion">Companion Name</label>
+          <input id="wizCompanion" type="text" placeholder="e.g. Callum" value="Companion" required>
+        </div>
+        <div>
+          <label for="wizUser">Your Name</label>
+          <input id="wizUser" type="text" placeholder="e.g. Flame" value="You" required>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label for="wizProvider">AI Provider</label>
+          <select id="wizProvider">
+            <option value="openrouter">OpenRouter (100+ models on one key)</option>
+            <option value="openai">OpenAI API</option>
+            <option value="azure">Azure OpenAI</option>
+          </select>
+        </div>
+        <div>
+          <label for="wizModel">Starting Model (you can switch anytime)</label>
+          <input id="wizModel" type="text" value="openai/gpt-4o" required>
+        </div>
+      </div>
+
+      <div id="wizAzureWrap" hidden>
+        <label for="wizAzureEndpoint">Azure Endpoint URL</label>
+        <input id="wizAzureEndpoint" type="url" placeholder="https://your-resource.openai.azure.com">
+      </div>
+
+      <div>
+        <label for="wizApiKey">API Key</label>
+        <input id="wizApiKey" type="password" placeholder="Paste your private API key…" autocomplete="off">
+        <div class="privacy-box">
+          <strong>🔒 Private &amp; local only:</strong> Your API key is stored solely on <em>your own laptop</em> inside <code>data/room.db</code>—never sent to CodedAI, GitHub, or any public server, and only sent directly to your chosen AI provider. <em>Note:</em> keys are stored in plaintext inside that local file, so protect your laptop with a login password and full-disk encryption (BitLocker / FileVault).
+        </div>
+      </div>
+
+      <details class="optional-panel">
+        <summary>Optional: Companion instructions &amp; Fish Audio voice (you can add these later)</summary>
+        <div class="optional-body">
+          <label for="wizSoul">Companion personality / instructions (SOUL.md)</label>
+          <textarea id="wizSoul" rows="4" placeholder="Optional: describe tone, warmth, boundaries, or shared context…"></textarea>
+
+          <div class="grid2">
+            <div>
+              <label for="wizFishKey">Fish Audio API Key (optional — free on s3-pro-free)</label>
+              <input id="wizFishKey" type="password" placeholder="Stored locally on your laptop only">
+            </div>
+            <div>
+              <label for="wizFishVoice">Fish Audio Voice Reference ID</label>
+              <input id="wizFishVoice" type="text" placeholder="32-character ID or fish.audio link">
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <p id="wizStatus" class="error" hidden></p>
+
+      <div class="row" style="justify-content:space-between;">
+        <button id="wizSkip" class="link-btn" type="button">Skip for now (configure in Settings)</button>
+        <button id="wizSubmit" class="primary" type="submit">Create &amp; Enter Room</button>
+      </div>
+    </form>
+  </main>
+
+  <!-- Main App -->
+  <div id="app" hidden>
+    <aside id="side" aria-label="Conversations">
+      <div class="side-top">
+        <div class="side-brand">
+          <div class="brand-lockup">
+            <svg class="brand-svg" viewBox="0 0 64 40" width="30" height="20" fill="none" aria-hidden="true">
+              <path d="M18 28c-6 0-10-4-10-8s4-8 10-8c7 0 11 16 20 16 6 0 10-4 10-8s-4-8-10-8c-9 0-13 16-20 16Z" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+              <path d="M51 5l1.4 3.6L56 10l-3.6 1.4L51 15l-1.4-3.6L46 10l3.6-1.4L51 5Z" fill="#d4a359"/>
+            </svg>
+            <span id="sideTitle" class="side-title">CodedAI Room</span>
+          </div>
+          <button id="themeQuickBtn" class="icon-btn-sm" type="button" title="Toggle Dark / Light mode" aria-label="Toggle Dark or Light mode">☀️</button>
+        </div>
+        <button id="newChat" class="primary" type="button">+ New chat</button>
+        <input id="convSearch" class="side-search" type="search" placeholder="Filter chats…" aria-label="Filter conversations">
+      </div>
+
+      <nav id="convList"></nav>
+
+      <footer class="side-foot">
+        <div id="usageSummary" class="usage-box" title="Local token counts and prompt cache savings. Always check your AI provider's billing dashboard for exact spend.">
+          <span id="usageText">Today: 0 tokens</span>
+          <div class="billing-row">
+            <a id="billingLink" href="https://openrouter.ai/activity" target="_blank" rel="noopener noreferrer">Check provider billing ↗</a>
+          </div>
+        </div>
+        <div class="side-actions">
+          <button id="openLibrary" class="nav-btn" type="button">📚 Library <span id="libCount" class="pill-mini">0</span></button>
+          <button id="openSettings" class="nav-btn" type="button">⚙️ Settings</button>
+        </div>
+      </footer>
+    </aside>
+    <div id="scrim"></div>
+
+    <section id="stage">
+      <div id="chatBg" hidden></div>
+
+      <header id="topBar">
+        <button id="menuBtn" class="icon-btn" type="button" aria-label="Open chats">☰</button>
+        <h2 id="chatTitle">New chat</h2>
+
+        <select id="modelSelect" class="model-select" title="Switch model for this chat" aria-label="Model switcher"></select>
+
+        <div class="mode-switch" role="group" aria-label="Room mode">
+          <button id="modeRoom" class="mode-btn" type="button" aria-pressed="true" title="Standard room view">✦ Room</button>
+          <button id="modeQuiet" class="mode-btn" type="button" aria-pressed="false" title="Quiet Mode — calm, stripped-back stillness">🌙 Quiet</button>
+        </div>
+
+        <div id="convTools" class="top-tools" hidden>
+          <button id="exportBtn" class="link-btn" type="button" title="Download this chat as a Markdown (.md) file">Export</button>
+          <button id="compactBtn" class="link-btn" type="button" title="Archive older turns into a compacted Volume">Compact</button>
+          <button id="renameBtn" class="link-btn" type="button">Rename</button>
+          <button id="deleteBtn" class="link-btn danger" type="button">Delete</button>
+        </div>
+      </header>
+
+      <div id="setupBanner" class="notice-banner" hidden>
+        <span>Add your private API key in <strong>Settings</strong> to start chatting (stays 100% local on your laptop).</span>
+        <button id="bannerOpenSettings" class="secondary" type="button">Open Settings</button>
+      </div>
+
+      <div id="log" aria-live="polite"></div>
+
+      <p id="errBanner" class="error-banner" role="alert" hidden></p>
+
+      <div id="imgPreviewBar" hidden>
+        <img id="imgPreviewThumb" alt="Attached photo preview">
+        <span class="muted" style="flex:1; font-size:0.86rem;">Photo ready to send</span>
+        <button id="imgRemove" class="link-btn" type="button">Remove</button>
+      </div>
+
+      <form id="composer">
+        <div class="composer-row">
+          <input id="photoInput" type="file" accept="image/*" hidden>
+          <button id="photoBtn" class="icon-btn" type="button" title="Attach a photo (or Ctrl+V paste)">📷</button>
+          <button id="webToggleBtn" class="pill-toggle active" type="button" aria-pressed="true" title="Allow live web search">🌐 Web</button>
+          <button id="micBtn" class="icon-btn" type="button" title="Dictate with microphone">🎙️</button>
+          <textarea id="input" rows="1" placeholder="Write a message… (or paste a photo)" aria-label="Message"></textarea>
+          <button id="sendBtn" class="primary" type="submit">Send</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- Library Modal -->
+  <div id="libraryModal" class="modal" hidden>
+    <div class="modal-card wide">
+      <header class="modal-head">
+        <div>
+          <h2>Local Archive Library</h2>
+          <p id="libStatsText" class="muted">Optional read-only search index over any local folder of .md or .txt chat exports.</p>
+        </div>
+        <button class="icon-btn close-modal" data-close="libraryModal" type="button" aria-label="Close">✕</button>
+      </header>
+
+      <div class="modal-body">
+        <div class="panel">
+          <label for="archiveDirInput">Local archive folder path (strictly read-only — originals are never touched)</label>
+          <input id="archiveDirInput" type="text" placeholder="e.g. C:\Users\you\Documents\chat-exports">
+          <div class="row">
+            <label style="font-weight:500;">Optional date cutoff (YYYY-MM-DD):
+              <input id="cutoffDateInput" type="text" placeholder="Leave blank for all" style="width:10rem; margin-left:0.4rem;">
+            </label>
+            <button id="indexBtn" class="primary" type="button">Index folder</button>
+          </div>
+          <p id="indexStatus" class="muted"></p>
+        </div>
+
+        <div class="row" style="margin:0.8rem 0;">
+          <input id="libSearch" type="search" placeholder="Search indexed archives…" style="flex:1;">
+          <label class="check-row"><input id="libShowHidden" type="checkbox"> <span>Show hidden</span></label>
+        </div>
+
+        <div id="libList" class="lib-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal" hidden>
+    <div class="modal-card wide">
+      <header class="modal-head">
+        <h2>Settings</h2>
+        <button class="icon-btn close-modal" data-close="settingsModal" type="button" aria-label="Close">✕</button>
+      </header>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="tabProvider" type="button">Provider &amp; Models</button>
+        <button class="tab" data-tab="tabIdentity" type="button">Identity &amp; SOUL</button>
+        <button class="tab" data-tab="tabMemories" type="button">Memories &amp; Files</button>
+        <button class="tab" data-tab="tabLook" type="button">Appearance</button>
+        <button class="tab" data-tab="tabVoice" type="button">Voice &amp; Phone</button>
+        <button class="tab" data-tab="tabGuide" type="button">❓ Guide</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tab 1: Provider & Models -->
+        <div id="tabProvider" class="tab-pane">
+          <div class="panel">
+            <div class="grid2">
+              <div>
+                <label for="setProvider">AI Provider</label>
+                <select id="setProvider">
+                  <option value="openrouter">OpenRouter (Multi-model)</option>
+                  <option value="openai">OpenAI API</option>
+                  <option value="azure">Azure OpenAI</option>
+                </select>
+              </div>
+              <div>
+                <label for="setDefaultModel">Default Model / Deployment</label>
+                <input id="setDefaultModel" type="text" placeholder="openai/gpt-4o">
+              </div>
+            </div>
+
+            <div id="azureFields" hidden>
+              <div class="grid2">
+                <div>
+                  <label for="setAzureEndpoint">Azure Endpoint URL</label>
+                  <input id="setAzureEndpoint" type="url" placeholder="https://your-resource.openai.azure.com">
+                </div>
+                <div>
+                  <label for="setAzureVersion">Azure API Version</label>
+                  <input id="setAzureVersion" type="text" placeholder="2024-10-21">
+                </div>
+              </div>
+            </div>
+
+            <label for="setApiKey">API Key <span id="apiKeyHint" class="muted"></span></label>
+            <input id="setApiKey" type="password" placeholder="Paste key (leave blank to keep saved key)">
+            <div class="privacy-box">
+              <strong>🔒 Private &amp; local only:</strong> Saved locally in plaintext inside <code>data/room.db</code> (blocked by <code>.gitignore</code>) and never uploaded to CodedAI, GitHub, or any public server. Keep your Windows/Mac login, disk encryption (BitLocker / FileVault), and any backups private.
+            </div>
+
+            <label for="setModelList">Top-bar Model Switcher list (one model ID per line)</label>
+            <textarea id="setModelList" rows="4" placeholder="openai/gpt-4o&#10;anthropic/claude-sonnet-4&#10;google/gemini-2.5-pro"></textarea>
+
+            <div class="grid2">
+              <div>
+                <label for="setImageModel">Image Gen Model</label>
+                <input id="setImageModel" type="text" placeholder="google/gemini-2.5-flash-image">
+              </div>
+              <div>
+                <label for="setReasoningEffort">Reasoning Effort (GPT-5 / reasoning models)</label>
+                <select id="setReasoningEffort">
+                  <option value="default">Default (model decides)</option>
+                  <option value="none">None (fastest)</option>
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High (deepest thinking)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid2">
+              <div>
+                <label for="setTemp">Temperature (ignored when reasoning is active)</label>
+                <input id="setTemp" type="number" step="0.05" min="0" max="1.4" value="0.85">
+              </div>
+              <div>
+                <label for="setCompact">Auto-compact (messages)</label>
+                <input id="setCompact" type="number" min="16" max="100" value="32">
+              </div>
+            </div>
+
+            <div class="row">
+              <label class="check-row"><input id="setTools" type="checkbox" checked> <span>Enable local tools</span></label>
+              <label class="check-row"><input id="setWorkspace" type="checkbox" checked> <span>Allow sandboxed <code>workspace/</code> files</span></label>
+              <label class="check-row"><input id="setImageGen" type="checkbox" checked> <span>Allow image generation</span></label>
+            </div>
+
+            <div class="row">
+              <button id="saveProvider" class="primary" type="button">Save provider settings</button>
+              <button id="testProvider" class="secondary" type="button">Test connection</button>
+            </div>
+            <p id="providerStatus" class="muted"></p>
+          </div>
+        </div>
+
+        <!-- Tab 2: Identity & SOUL -->
+        <div id="tabIdentity" class="tab-pane" hidden>
+          <div class="panel">
+            <div class="grid3">
+              <div>
+                <label for="setRoomName">Room Name</label>
+                <input id="setRoomName" type="text">
+              </div>
+              <div>
+                <label for="setCompanionName">Companion Name</label>
+                <input id="setCompanionName" type="text">
+              </div>
+              <div>
+                <label for="setUserName">Your Name</label>
+                <input id="setUserName" type="text">
+              </div>
+            </div>
+
+            <label for="soulBox">SOUL.md (identity &amp; voice — cached at top of every turn)</label>
+            <textarea id="soulBox" rows="8"></textarea>
+
+            <label for="contBox">CONTINUITY.md (shared context &amp; ongoing notes)</label>
+            <textarea id="contBox" rows="6"></textarea>
+
+            <label for="dialBox">DIALOGUE.json (optional few-shot sample exchanges — JSON array)</label>
+            <textarea id="dialBox" rows="5"></textarea>
+
+            <div class="row">
+              <button id="saveIdentity" class="primary" type="button">Save Identity &amp; Core Files</button>
+            </div>
+            <p id="identityStatus" class="muted"></p>
+          </div>
+        </div>
+
+        <!-- Tab 3: Memories & Sandboxed Workspace -->
+        <div id="tabMemories" class="tab-pane" hidden>
+          <div class="panel">
+            <label>Sandboxed Local Workspace (strictly enforced by server code)</label>
+            <p id="wsPathText" class="muted"></p>
+            <div class="grid2">
+              <div>
+                <strong style="font-size:0.84rem;">📖 Read-only (<code>workspace/readonly/</code>)</strong>
+                <div id="wsReadonlyList" class="mini-list muted"></div>
+              </div>
+              <div>
+                <strong style="font-size:0.84rem;">✏️ Editable notes (<code>workspace/notes/</code>)</strong>
+                <div id="wsNotesList" class="mini-list muted"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <label for="newMemText">Add or bulk-paste durable memories</label>
+            <textarea id="newMemText" rows="3" placeholder="Type one memory—or paste a full list (e.g. from ChatGPT Saved Memories) and click Bulk import to split lines/bullets automatically…"></textarea>
+            <div class="row">
+              <label class="check-row"><input id="newMemPinned" type="checkbox"> <span>Pin (always sent; max 12)</span></label>
+              <button id="addMemBtn" class="primary" type="button">Add single memory</button>
+              <button id="bulkMemBtn" class="secondary" type="button">📋 Bulk import (auto-split)</button>
+            </div>
+            <p id="memStatus" class="muted"></p>
+          </div>
+          <div id="memList" class="mem-list"></div>
+        </div>
+
+        <!-- Tab 4: Appearance -->
+        <div id="tabLook" class="tab-pane" hidden>
+          <div class="panel">
+            <label>Room Theme</label>
+            <div class="row">
+              <button class="secondary theme-btn" data-theme-set="dark" type="button">🕯️ Warm Dark</button>
+              <button class="secondary theme-btn" data-theme-set="light" type="button">☀️ Warm Light</button>
+            </div>
+
+            <label for="bgFile">Custom chat background image (automatically hidden in Quiet Mode)</label>
+            <input id="bgFile" type="file" accept="image/*">
+            <div id="bgControls" hidden>
+              <div class="row">
+                <label for="bgWash" style="font-weight:500;">Readability wash</label>
+                <input id="bgWash" type="range" min="0.4" max="0.92" step="0.03" value="0.78" style="flex:1;">
+                <button id="bgClear" class="secondary" type="button">Remove</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 5: Voice & Phone -->
+        <div id="tabVoice" class="tab-pane" hidden>
+          <div class="panel">
+            <label>Fish Audio Read Aloud (adds a 🔊 Speak button under every reply)</label>
+            <div class="grid2">
+              <div>
+                <label for="fishKey">Fish Audio API Key <span id="fishKeyHint" class="muted"></span></label>
+                <input id="fishKey" type="password" placeholder="Leave blank to keep saved">
+              </div>
+              <div>
+                <label for="fishVoiceId">Voice Reference ID (or fish.audio URL)</label>
+                <input id="fishVoiceId" type="text" placeholder="32-character Voice ID">
+              </div>
+            </div>
+            <div class="privacy-box">
+              <strong>🔒 Local only:</strong> Saved locally in plaintext inside <code>data/room.db</code> on this laptop only—never uploaded anywhere public.
+            </div>
+            <label for="fishModel">Fish Audio Model</label>
+            <select id="fishModel">
+              <option value="s3-pro-free">s3-pro-free (Free tier — S3 Pro)</option>
+              <option value="s3-pro">s3-pro (Paid production — S3 Pro)</option>
+              <option value="s2.1-pro">s2.1-pro (Standard S2.1)</option>
+            </select>
+            <div class="row">
+              <button id="saveFish" class="primary" type="button">Save Fish Audio settings</button>
+              <button id="testFish" class="secondary" type="button">🔊 Test voice</button>
+            </div>
+            <p id="fishStatus" class="muted"></p>
+          </div>
+
+          <div class="panel">
+            <label>Phone access (home Wi-Fi or Tailscale)</label>
+            <p id="lanInfo" class="muted"></p>
+            <p class="muted" style="font-size:0.82rem;">Want a second room? Duplicate this folder, set a different <code>PORT=3457</code> in <code>.env</code>, and launch both side by side.</p>
+
+            <label for="setPinInput">Optional PIN lock (recommended for phone/Wi-Fi use)</label>
+            <div class="row">
+              <input id="setPinInput" type="password" inputmode="numeric" placeholder="New PIN (4+ chars, or blank to disable)" style="flex:1;">
+              <button id="savePinBtn" class="secondary" type="button">Update PIN</button>
+            </div>
+            <p id="pinStatus" class="muted"></p>
+          </div>
+        </div>
+
+        <!-- Tab 6: Plain-English Built-in Guide -->
+        <div id="tabGuide" class="tab-pane" hidden>
+          <div class="panel">
+            <label>🔒 Privacy &amp; where your data lives</label>
+            <p class="muted">Everything lives strictly on your own laptop inside two folders: <code>data/</code> (your chats, memories, API keys, generated images, and SOUL/Continuity files) and <code>workspace/</code> (your optional read-only and editable notes). Nothing is ever sent to CodedAI or GitHub—your laptop talks directly over HTTPS to your chosen AI provider (with <code>store: false</code> enabled on OpenAI).</p>
+            <p class="muted"><strong>Honest local-security note:</strong> API keys and chats are stored in plaintext inside <code>data/room.db</code>, so anyone with access to your OS user account or unencrypted backups could read them. Use a strong OS login password, full-disk encryption (BitLocker / FileVault), and keep your room folder outside OneDrive / iCloud / Dropbox.</p>
+          </div>
+
+          <div class="panel">
+            <label>🌙 Quiet Mode ("low spoons" mode)</label>
+            <p class="muted">Clicking <strong>🌙 Quiet</strong> in the top bar hides your wallpaper, shifts to a calm low-glare midnight theme, and gently cues your companion to drop big scene-setting and meet you quietly and directly—while keeping the exact same model, SOUL, memories, and tools.</p>
+          </div>
+
+          <div class="panel">
+            <label>⚡ Prompt caching &amp; billing</label>
+            <p class="muted">Your <code>SOUL.md</code>, <code>CONTINUITY.md</code>, and <code>DIALOGUE.json</code> sit at the top of every prompt so providers can automatically cache them at a big discount (often 50–90% cached during steady chatting). Taking a 5–10 minute break or flipping <strong>🌐 Web</strong> on/off resets the cache for one turn, then it climbs right back up.</p>
+            <p class="muted">The sidebar tracks local token counts and cache percentage only. Always use the <strong>Check billing</strong> link to view your exact real-time spend on your AI provider's dashboard and set a hard monthly spend limit there.</p>
+          </div>
+
+          <div class="panel">
+            <label>💾 Backups &amp; running multiple rooms</label>
+            <p class="muted"><strong>To back up your room:</strong> close the black server window, then copy the <code>data/</code> and <code>workspace/</code> folders to a safe USB drive or private backup folder. You can also click <strong>Export</strong> in any chat's top bar to download a clean Markdown (<code>.md</code>) transcript.</p>
+            <p class="muted"><strong>To create a second separate room:</strong> double-click <code>Create-New-Room.bat</code> (Windows), or duplicate this folder, delete <code>data/</code> inside the copy, and put <code>PORT=3457</code> in a local <code>.env</code> file so both rooms can run side by side.</p>
+          </div>
+
+          <div class="panel">
+            <label>☕ About CodedAI</label>
+            <p class="muted">This local portal template is free and private. Check for updates anytime by closing your room and double-clicking <code>Update-Room.bat</code> (Windows) or <code>update.command</code> (Mac). If it helped you, you can optionally <a href="https://ko-fi.com/codedai" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">buy Flame a coffee on Ko-fi ↗</a>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

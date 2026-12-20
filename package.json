@@ -1,0 +1,13 @@
+{
+  "name": "local-portal-template",
+  "version": "1.0.0",
+  "description": "Private AI companion room running locally on your laptop (OpenAI, Azure, or OpenRouter—zero cloud accounts, zero npm installs).",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node src/server.mjs"
+  }
+}

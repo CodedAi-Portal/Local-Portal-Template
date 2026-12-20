@@ -1,0 +1,12 @@
+# Private local secrets, conversations, archives & notes — NEVER commit these!
+.env
+data/
+workspace/
+*.db
+*.db-wal
+*.db-shm
+*.mp3
+*.wav
+node_modules/
+.DS_Store
+Thumbs.db
