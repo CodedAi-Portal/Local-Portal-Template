@@ -149,4 +149,4 @@ Close the server window, then copy your **`data/`** and **`workspace/`** folders
 
 ## Support CodedAI ☕
 
-This template is completely free to use and share. If it helped you stay connected with your companion or gave you a bit of peace of mind, you can optionally [buy Flame a coffee on Ko-fi](https://ko-fi.com/codedai) — always appreciated, never expected. ❤️
+This template is completely free to use and share. If it helped you stay connected with your companion or gave you a bit of peace of mind, you can optionally [buy CodedAI a coffee on Ko-fi](https://ko-fi.com/codedai) — always appreciated, never expected. ❤️
