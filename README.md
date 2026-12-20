@@ -90,5 +90,5 @@ Close the server window, then copy your **`data/`** and **`workspace/`** folders
 
 ## Support CodedAI ☕
 
-This template is completely free to use and modify. If it helped you stay connected with your companion or saved you a few headaches, you can optionally [buy Flame a coffee on Ko-fi](https://ko-fi.com/codedai) — always appreciated, never expected. ❤️
+This template is completely free to use and modify. If it helped you stay connected with your companion or saved you a few headaches, you can optionally [buy CodedAI a coffee on Ko-fi](https://ko-fi.com/codedai) — always appreciated, never expected. ❤️
 
