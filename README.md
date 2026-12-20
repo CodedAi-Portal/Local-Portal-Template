@@ -1,6 +1,6 @@
 # CodedAI Local Portal Starter Template
 
-*Created by the [CodedAI](https://github.com/CodedAi-Portal) community.*
+*Created by [CodedAI](https://github.com/CodedAi-Portal).*
 
 A simple, completely private AI companion room that runs **directly on your own Windows or Mac laptop**—no cloud hosting, no Supabase, no Netlify, no GitHub account required, and no terminal commands.
 
