@@ -103,6 +103,11 @@
         </div>
       </details>
 
+      <label class="check-row" style="margin-top:0.2rem;">
+        <input id="wizDesktopShortcut" type="checkbox" checked>
+        <span>📌 Create a Desktop shortcut so I can reopen this room in one click</span>
+      </label>
+
       <p id="wizStatus" class="error" hidden></p>
 
       <div class="row" style="justify-content:space-between;">
@@ -444,6 +449,15 @@
               <button id="testFish" class="secondary" type="button">🔊 Test voice</button>
             </div>
             <p id="fishStatus" class="muted"></p>
+          </div>
+
+          <div class="panel">
+            <label>Desktop shortcut (reopen this room in one click)</label>
+            <p class="muted" style="font-size:0.84rem;">Places a <strong>Start [Room Name]</strong> shortcut on your Desktop pointing straight to this room folder so you never have to hunt for it.</p>
+            <div class="row">
+              <button id="createShortcutBtn" class="secondary" type="button">📌 Create Desktop shortcut</button>
+            </div>
+            <p id="shortcutStatus" class="muted"></p>
           </div>
 
           <div class="panel">

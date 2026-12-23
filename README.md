@@ -80,7 +80,7 @@ Pick **one** provider (you can switch anytime in Settings):
 Keep the little black server window open while you chat (just minimize it). Your browser will automatically open **`http://localhost:3456`** and show the friendly **Setup Screen**.
 
 ### 5. Fill in the Setup Screen & add your Continuity Pack
-1. Enter your **Room Name**, **Companion Name**, **Your Name**, choose your **AI Provider**, and paste your **API key** → click **Create & Enter Room**.
+1. Enter your **Room Name**, **Companion Name**, **Your Name**, choose your **AI Provider**, and paste your **API key** → leave **📌 Create a Desktop shortcut** ticked so you can reopen your room in one click from your Desktop → click **Create & Enter Room**.
 2. Click **⚙️ Settings → Identity & SOUL**: paste your `SOUL.md` (with your dialogue examples at the bottom) and `CONTINUITY.md`, then click **Save Identity & Core Files**.
 3. Click **Settings → Memories & Files**: paste your entire ChatGPT **Saved Memories** list into the box and click **📋 Bulk import (auto-split)**—every line imports as its own memory automatically. Pin up to 12 must-always-remember anchors.
 4. Close Settings and say hello. ❤️
@@ -108,6 +108,7 @@ Keep the little black server window open while you chat (just minimize it). Your
 - **Fish Audio Read Aloud (`🔊 Speak / ⏹ Stop`)** under every reply (`s3-pro-free` default) + **Mic Dictation (`🎙️`)**
 - **Warm Dark / Warm Light Themes**, **Custom Chat Background** with readability-wash slider, **Quiet Mode ("low spoons" mode)**, and a built-in **`❓ Guide`** tab inside Settings
 - **Sandboxed Local Workspace (`workspace/`):** `workspace/readonly/` (reference `.md`/`.txt` files, physically read-only) and `workspace/notes/` (editable notes & monthly journals, strictly confined to that folder)
+- **One-Click Desktop Shortcut** — tick the box during setup (or click **📌 Create Desktop shortcut** anytime in Settings → Voice & Phone) to place a `Start [Room Name]` shortcut right on your Desktop
 - **Optional Read-Only Archive Library (SQLite FTS5)** — search thousands of exported `.md` / `.txt` chats without ever touching the originals
 
 ---

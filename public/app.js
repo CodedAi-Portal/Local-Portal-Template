@@ -231,6 +231,7 @@
           soul: $("wizSoul").value.trim(),
           fish_api_key: $("wizFishKey").value.trim(),
           fish_voice_id: $("wizFishVoice").value.trim(),
+          create_desktop_shortcut: Boolean($("wizDesktopShortcut")?.checked),
         },
       });
       await boot();
@@ -1134,6 +1135,19 @@
       $("pinStatus").textContent = r.pinEnabled ? "✓ PIN lock enabled." : "PIN lock disabled.";
     } catch (err) {
       $("pinStatus").textContent = "✗ " + err.message;
+    }
+  };
+
+  $("createShortcutBtn").onclick = async () => {
+    $("shortcutStatus").textContent = "Creating Desktop shortcut…";
+    try {
+      const r = await api("/api/desktop-shortcut", {
+        method: "POST",
+        body: { room_name: $("setRoomName").value.trim() || roomMeta.roomName },
+      });
+      $("shortcutStatus").textContent = `✓ Saved "${r.name}" on your Desktop!`;
+    } catch (err) {
+      $("shortcutStatus").textContent = "✗ " + err.message;
     }
   };
 

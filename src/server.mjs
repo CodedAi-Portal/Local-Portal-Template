@@ -4,7 +4,7 @@ import path from "node:path";
 import os from "node:os";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { spawn } from "node:child_process";
+import { spawn, execFile } from "node:child_process";
 import { loadDotEnv, openDb, getSetting, setSetting, getAllSettings } from "./db.mjs";
 import { indexArchiveFolder, searchLibrary, readArchiveExcerpt } from "./indexer.mjs";
 import { ensureWorkspaceDirs, getWorkspaceListing } from "./tools.mjs";
@@ -178,6 +178,99 @@ function cleanFishVoiceId(raw) {
   return m ? m[1] : v;
 }
 
+function isLocalClient(req) {
+  const ip = req.socket?.remoteAddress || "";
+  return ip === "127.0.0.1" || ip === "::1" || ip === "::ffff:127.0.0.1";
+}
+
+function sanitizeShortcutLabel(name) {
+  const cleaned = String(name || "CodedAI Room")
+    .replace(/[<>:"/\\|?*\x00-\x1f]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 60);
+  return cleaned || "CodedAI Room";
+}
+
+function createDesktopShortcut(roomName) {
+  const safeName = sanitizeShortcutLabel(roomName);
+  const label = `Start ${safeName}`;
+
+  return new Promise((resolve, reject) => {
+    if (process.platform === "win32") {
+      const targetPath = path.join(ROOT, "Start-Room.bat");
+      if (!fs.existsSync(targetPath)) {
+        return reject(new Error("Start-Room.bat not found in this room folder."));
+      }
+      const psScript = [
+        "$ErrorActionPreference = 'Stop'",
+        "$ws = New-Object -ComObject WScript.Shell",
+        "$desktop = [Environment]::GetFolderPath('Desktop')",
+        "if (-not $desktop) { $desktop = $ws.SpecialFolders.Item('Desktop') }",
+        "if (-not $desktop -and $env:USERPROFILE) { $od = Join-Path $env:USERPROFILE 'OneDrive\\Desktop'; $ld = Join-Path $env:USERPROFILE 'Desktop'; if (Test-Path $od) { $desktop = $od } elseif (Test-Path $ld) { $desktop = $ld } }",
+        "if (-not $desktop) { throw 'Could not locate Windows Desktop folder.' }",
+        "$lnkPath = Join-Path $desktop ($env:CODEDAI_SHORTCUT_LABEL + '.lnk')",
+        "$sc = $ws.CreateShortcut($lnkPath)",
+        "$sc.TargetPath = $env:CODEDAI_SHORTCUT_TARGET",
+        "$sc.WorkingDirectory = $env:CODEDAI_SHORTCUT_DIR",
+        "$sc.Description = $env:CODEDAI_SHORTCUT_DESC",
+        "$sc.IconLocation = 'shell32.dll,43'",
+        "$sc.Save()",
+        "Write-Output $lnkPath",
+      ].join("; ");
+
+      execFile(
+        "powershell.exe",
+        ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", psScript],
+        {
+          env: {
+            ...process.env,
+            CODEDAI_SHORTCUT_LABEL: label,
+            CODEDAI_SHORTCUT_TARGET: targetPath,
+            CODEDAI_SHORTCUT_DIR: ROOT,
+            CODEDAI_SHORTCUT_DESC: `Start ${safeName} (CodedAI Local Room)`,
+          },
+          timeout: 15000,
+        },
+        (err, stdout, stderr) => {
+          if (err) return reject(new Error((stderr || err.message || "Failed to create shortcut.").trim()));
+          const outPath = String(stdout || "").trim();
+          resolve({ name: `${label}.lnk`, path: outPath });
+        }
+      );
+      return;
+    }
+
+    const desktopDir = path.join(os.homedir(), "Desktop");
+    if (!fs.existsSync(desktopDir)) {
+      return reject(new Error("Could not find a Desktop folder on this computer."));
+    }
+
+    if (process.platform === "darwin") {
+      const filePath = path.join(desktopDir, `${label}.command`);
+      const escapedRoot = ROOT.replace(/'/g, "'\\''");
+      const content = `#!/bin/bash\ncd '${escapedRoot}' || exit 1\nexec ./start.command\n`;
+      fs.writeFileSync(filePath, content, { mode: 0o755 });
+      return resolve({ name: `${label}.command`, path: filePath });
+    }
+
+    // Linux desktop entry
+    const filePath = path.join(desktopDir, `${label.replace(/\s+/g, "-")}.desktop`);
+    const content = [
+      "[Desktop Entry]",
+      "Type=Application",
+      `Name=${label}`,
+      `Comment=Start ${safeName} (CodedAI Local Room)`,
+      `Path=${ROOT}`,
+      `Exec=node "${path.join(ROOT, "src", "server.mjs")}" --open`,
+      "Terminal=true",
+      "",
+    ].join("\n");
+    fs.writeFileSync(filePath, content, { mode: 0o755 });
+    return resolve({ name: path.basename(filePath), path: filePath });
+  });
+}
+
 /* ---------- HTTP Server ---------- */
 const server = http.createServer(async (req, res) => {
   try {
@@ -294,7 +387,26 @@ const server = http.createServer(async (req, res) => {
           fs.writeFileSync(path.join(DATA_DIR, "SOUL.md"), b.soul.trim(), "utf8");
         }
         setSetting(db, "setup_complete", "1");
-        return sendJson(res, { ok: true });
+
+        let shortcut = null;
+        if (b.create_desktop_shortcut && isLocalClient(req)) {
+          try {
+            shortcut = await createDesktopShortcut(roomName);
+          } catch (err) {
+            shortcut = { error: err.message };
+          }
+        }
+        return sendJson(res, { ok: true, shortcut });
+      }
+
+      if (pathname === "/api/desktop-shortcut" && method === "POST") {
+        if (!isLocalClient(req)) {
+          return sendJson(res, { error: "Desktop shortcuts can only be created from the host computer." }, 403);
+        }
+        const b = await readBody(req);
+        const roomName = String(b.room_name || getSetting(db, "room_name") || "CodedAI Room").trim();
+        const info = await createDesktopShortcut(roomName);
+        return sendJson(res, { ok: true, ...info });
       }
 
       if (pathname === "/api/auth/set-pin" && method === "POST") {
