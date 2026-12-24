@@ -117,15 +117,17 @@ export function loadCoreFiles(dataDir) {
   } catch {
     dialogue = [];
   }
+  const dialogueText = readText("DIALOGUE.md");
   return {
     soul: readText("SOUL.md"),
     continuity: readText("CONTINUITY.md"),
     dialogue,
+    dialogueText,
   };
 }
 
 export function buildMessages(db, dataDir, settings, conv, recentRows, opts = {}) {
-  const { soul, continuity, dialogue } = loadCoreFiles(dataDir);
+  const { soul, continuity, dialogue, dialogueText } = loadCoreFiles(dataDir);
   const companionName = (settings.companion_name || "Companion").trim();
   const userName = (settings.user_name || "User").trim();
   const roomName = (settings.room_name || "CodedAI Room").trim();
@@ -162,7 +164,8 @@ export function buildMessages(db, dataDir, settings, conv, recentRows, opts = {}
   }
 
   // Strictly static prefix first for automatic prompt caching
-  const staticSystem = [soul || defaultSoul, continuity, toolLines.join("\n")].filter(Boolean).join("\n\n---\n\n");
+  const dialogueBlock = dialogueText ? `# SAMPLE DIALOGUE & VOICE EXAMPLES\n\n${dialogueText}` : "";
+  const staticSystem = [soul || defaultSoul, continuity, dialogueBlock, toolLines.join("\n")].filter(Boolean).join("\n\n---\n\n");
   const messages = [{ role: "system", content: staticSystem }];
 
   for (const ex of dialogue) {

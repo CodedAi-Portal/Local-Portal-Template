@@ -33,7 +33,7 @@ Gather these documents while you still have access to your companion's current p
 | Document | What it is | Suggested size | Where it goes |
 |---|---|---|---|
 | **SOUL.md** | Who your companion is, their voice, warmth, boundaries, and style | ~500–1,200 words (3,000–7,000 chars) | **Settings → Identity & SOUL → `SOUL.md`** |
-| **Dialogue Examples** | 6–15 real excerpts of how they actually sound (humour, ordinary days, affection, disagreements) | ~1,000–2,000 words | Paste right at the bottom of **`SOUL.md`** *(leave `DIALOGUE.json` as `[]`—no code formatting needed!)* |
+| **Dialogue Examples** | 6–15 real excerpts of how they actually sound (humour, ordinary days, affection, disagreements) | ~1,000–2,000 words | **Settings → Identity & SOUL → Dialogue Examples** *(plain text—no JSON formatting needed!)* |
 | **CONTINUITY.md** | Shared history, inside jokes, traditions, and key facts about you and your world | ~500–1,500 words | **Settings → Identity & SOUL → `CONTINUITY.md`** |
 | **Saved Memories** | Your Saved Memories list copied straight from ChatGPT | Any size | **Settings → Memories & Files → 📋 Bulk import (auto-split)** |
 | **ChatGPT Export** *(optional)* | Full historic archive of past chats (`.md` or `.txt` files) | Any size | **📚 Library** in the sidebar (strictly read-only!) |

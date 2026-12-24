@@ -982,7 +982,11 @@
     $("setUserName").value = s.user_name || "You";
     $("soulBox").value = core.soul || "";
     $("contBox").value = core.continuity || "";
-    $("dialBox").value = JSON.stringify(core.dialogue || [], null, 2);
+    $("dialBox").value = core.dialogueText
+      ? core.dialogueText
+      : Array.isArray(core.dialogue) && core.dialogue.length
+        ? JSON.stringify(core.dialogue, null, 2)
+        : "";
 
     $("fishKey").value = "";
     $("fishKeyHint").textContent = s.has_fish_key ? `(saved locally: ${s.fish_api_key_masked})` : "(not set)";
@@ -1044,8 +1048,6 @@
   $("saveIdentity").onclick = async () => {
     $("identityStatus").textContent = "Saving…";
     try {
-      const dial = JSON.parse($("dialBox").value || "[]");
-      if (!Array.isArray(dial)) throw new Error("DIALOGUE.json must be a JSON list.");
       await Promise.all([
         api("/api/settings", {
           method: "POST",
@@ -1057,7 +1059,7 @@
         }),
         api("/api/core-files", {
           method: "PUT",
-          body: { soul: $("soulBox").value, continuity: $("contBox").value, dialogue: dial },
+          body: { soul: $("soulBox").value, continuity: $("contBox").value, dialogue: $("dialBox").value },
         }),
       ]);
       $("identityStatus").textContent = "✓ Saved. Takes effect on your very next message.";

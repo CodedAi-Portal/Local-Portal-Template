@@ -516,7 +516,7 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, { dir: WORKSPACE_DIR, ...getWorkspaceListing(WORKSPACE_DIR) });
       }
 
-      // Core files (SOUL.md, CONTINUITY.md, DIALOGUE.json)
+      // Core files (SOUL.md, CONTINUITY.md, DIALOGUE.md / DIALOGUE.json)
       if (pathname === "/api/core-files" && method === "GET") {
         return sendJson(res, loadCoreFiles(DATA_DIR));
       }
@@ -524,8 +524,37 @@ const server = http.createServer(async (req, res) => {
         const b = await readBody(req);
         if (typeof b.soul === "string") fs.writeFileSync(path.join(DATA_DIR, "SOUL.md"), b.soul, "utf8");
         if (typeof b.continuity === "string") fs.writeFileSync(path.join(DATA_DIR, "CONTINUITY.md"), b.continuity, "utf8");
+
+        const dialMdPath = path.join(DATA_DIR, "DIALOGUE.md");
+        const dialJsonPath = path.join(DATA_DIR, "DIALOGUE.json");
+
         if (Array.isArray(b.dialogue)) {
-          fs.writeFileSync(path.join(DATA_DIR, "DIALOGUE.json"), JSON.stringify(b.dialogue, null, 2), "utf8");
+          fs.writeFileSync(dialJsonPath, JSON.stringify(b.dialogue, null, 2), "utf8");
+          if (fs.existsSync(dialMdPath)) fs.unlinkSync(dialMdPath);
+        } else if (typeof b.dialogue === "string") {
+          const raw = b.dialogue.trim();
+          if (!raw || raw === "[]") {
+            fs.writeFileSync(dialJsonPath, "[]", "utf8");
+            if (fs.existsSync(dialMdPath)) fs.unlinkSync(dialMdPath);
+          } else {
+            let parsedJson = null;
+            if (raw.startsWith("[")) {
+              try {
+                const candidate = JSON.parse(raw);
+                if (Array.isArray(candidate) && candidate.every((x) => x && typeof x === "object" && "user" in x && "assistant" in x)) {
+                  parsedJson = candidate;
+                }
+              } catch { /* treat as plain text below */ }
+            }
+            if (parsedJson) {
+              fs.writeFileSync(dialJsonPath, JSON.stringify(parsedJson, null, 2), "utf8");
+              if (fs.existsSync(dialMdPath)) fs.unlinkSync(dialMdPath);
+            } else {
+              const cleanedText = raw.replace(/^\[\s*\]\s*/, "");
+              fs.writeFileSync(dialMdPath, cleanedText, "utf8");
+              fs.writeFileSync(dialJsonPath, "[]", "utf8");
+            }
+          }
         }
         return sendJson(res, { ok: true });
       }
