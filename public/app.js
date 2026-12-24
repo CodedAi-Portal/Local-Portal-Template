@@ -843,12 +843,23 @@
   document.querySelectorAll(".close-modal").forEach((b) => {
     b.onclick = () => ($(b.dataset.close).hidden = true);
   });
+  document.querySelectorAll(".modal").forEach((m) => {
+    m.addEventListener("click", (e) => {
+      if (e.target === m) m.hidden = true;
+    });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      document.querySelectorAll(".modal").forEach((m) => { m.hidden = true; });
+    }
+  });
   document.querySelectorAll(".tab").forEach((tab) => {
     tab.onclick = () => {
       document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
       document.querySelectorAll(".tab-pane").forEach((p) => (p.hidden = true));
       tab.classList.add("active");
       $(tab.dataset.tab).hidden = false;
+      tab.closest(".modal-card")?.querySelector(".modal-body")?.scrollTo(0, 0);
     };
   });
 
