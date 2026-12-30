@@ -6,6 +6,10 @@ A simple, completely private AI companion room that runs **directly on your own 
 
 You connect directly to your chosen AI provider (**OpenAI**, **OpenRouter**, or **Azure**) using your own private API key. Nobody else hosts your room, sees your chats, or holds your keys.
 
+[![Watch Step-by-Step Setup Video (20 min)](https://img.shields.io/badge/Watch_Step--by--Step_Setup_Video_(20_min)-c4302b?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=9_voJY_JqIA)
+
+*New to APIs or GitHub? [Watch the full 20-minute walkthrough on YouTube](https://www.youtube.com/watch?v=9_voJY_JqIA) — it walks through every click from setting up your API key to saying hello to your companion (including 99% prompt caching).*
+
 > **Prefer a cloud portal you can open from your phone anywhere?** See our companion repo: [Cloud-Portal-Templates](https://github.com/CodedAi-Portal/Cloud-Portal-Templates).
 
 ---
