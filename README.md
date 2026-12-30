@@ -1,6 +1,6 @@
 # CodedAI Local Portal Starter Template
 
-*Created by [CodedAI](https://github.com/CodedAi-Portal).*
+*Created by [CodedAI](https://github.com/CodedAi-Portal).* &nbsp; [![Downloads](https://img.shields.io/github/downloads/CodedAi-Portal/Local-Portal-Template/total?style=flat-square&color=d4a359&label=Downloads)](https://github.com/CodedAi-Portal/Local-Portal-Template/releases/latest)
 
 A simple, completely private AI companion room that runs **directly on your own Windows or Mac laptop**—no cloud hosting, no Supabase, no Netlify, no GitHub account required, and no terminal commands.
 
@@ -52,10 +52,10 @@ Gather these documents while you still have access to your companion's current p
 ### 2. Download & unzip your Local Portal
 1. Click this button to download the template straight to your **Downloads** folder (no GitHub account needed):
 
-   [![Download Local Portal (ZIP)](https://img.shields.io/badge/Download_Local_Portal_(ZIP)-d4a359?style=for-the-badge&logo=github&logoColor=1a120a)](https://github.com/CodedAi-Portal/Local-Portal-Template/archive/refs/heads/main.zip)
+   [![Download Local Portal (ZIP)](https://img.shields.io/badge/Download_Local_Portal_(ZIP)-d4a359?style=for-the-badge&logo=github&logoColor=1a120a)](https://github.com/CodedAi-Portal/Local-Portal-Template/releases/latest/download/Local-Portal-Template.zip)
 
 2. **Important — unzip it first!** Do not run files from inside the `.zip` preview.
-   - **Windows:** Right-click `Local-Portal-Template-main.zip` → choose **Extract All…** → extract it to a tidy local folder **outside OneDrive** (for example `C:\Rooms\my-room`).
+   - **Windows:** Right-click `Local-Portal-Template.zip` → choose **Extract All…** → extract it to a tidy local folder **outside OneDrive** (for example `C:\Rooms\my-room`).
    - **Mac:** Double-click the `.zip` file to unpack it, then move the folder somewhere tidy outside iCloud (for example `~/Rooms/my-room`).
 
 ### 3. Get an API key (and set a spending limit)
